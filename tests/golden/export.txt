@@ -1,0 +1,21 @@
+====================================================
+Channel: général <test> & "chat" (1474120402944000000)
+Export Date: 12/20/2026, 6:30:00 PM
+====================================================
+
+[2026-03-05 07:04:09] Alice: Hello **bold** *it* _under_ __line__ ~~gone~~ ||secret|| `inline <b>` <@123> <@!124> <#456> <@&789> <:smile:111> <a:dance:222> https://example.com/a_b?x=1 & "q" 'a' <script>alert(1)</script>
+```js
+let x = 1 < 2;
+```
+[2026-03-05 07:07:00] Alice: files:
+  [Attachments: https://cdn.discordapp.com/attachments/1/cat.png, https://cdn.discordapp.com/attachments/1/clip.MP4, https://cdn.discordapp.com/attachments/1/voice.ogg, https://cdn.discordapp.com/attachments/1/notes.txt, https://cdn.discordapp.com/attachments/1/empty.bin, https://cdn.discordapp.com/attachments/1/half.bin]
+[2026-03-05 07:11:10] Alice: new group after 7 minutes
+[2026-03-05 07:11:30] HelperBot: bot says hi
+[2026-03-05 07:12:00] Carol "C" <3: replying
+[2026-03-05 07:12:30] Carol "C" <3: status reply
+[2026-03-05 07:13:00] Carol "C" <3: 
+  [Attachments: https://cdn.discordapp.com/attachments/1/report.pdf]
+[2026-03-05 23:58:00] dave: late
+[2026-03-06 00:01:00] dave: He said "hi", then left.
+Second line
+[2026-03-06 00:01:30] dave: same day group

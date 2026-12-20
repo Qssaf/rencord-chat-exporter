@@ -1,0 +1,15 @@
+MessageID,AuthorID,Author,Date,Content,Attachments,Reactions,Stickers,ReplyTo
+"1479011620871995392","100","Alice","2026-03-05T07:04:09.123Z","Hello **bold** *it* _under_ __line__ ~~gone~~ ||secret|| `inline <b>` <@123> <@!124> <#456> <@&789> <:smile:111> <a:dance:222> https://example.com/a_b?x=1 & ""q"" 'a' <script>alert(1)</script>
+```js
+let x = 1 < 2;
+```","","","",""
+"1479012337582080001","100","Alice","2026-03-05T07:07:00.000Z","files:","https://cdn.discordapp.com/attachments/1/cat.png https://cdn.discordapp.com/attachments/1/clip.MP4 https://cdn.discordapp.com/attachments/1/voice.ogg https://cdn.discordapp.com/attachments/1/notes.txt https://cdn.discordapp.com/attachments/1/empty.bin https://cdn.discordapp.com/attachments/1/half.bin","","",""
+"1479013386158080002","100","Alice","2026-03-05T07:11:10.000Z","new group after 7 minutes","","","",""
+"1479013470044160003","200","HelperBot","2026-03-05T07:11:30.000Z","bot says hi","","party:3 🔥:12 static:1","Wave",""
+"1479013595873280004","300","Carol ""C"" <3","2026-03-05T07:12:00.000Z","replying","","","","1479011620871995392"
+"1479013721702400005","300","Carol ""C"" <3","2026-03-05T07:12:30.000Z","status reply","","","",""
+"1479013847531520006","300","Carol ""C"" <3","2026-03-05T07:13:00.000Z","","https://cdn.discordapp.com/attachments/1/report.pdf","","","1479011620871995392"
+"1479266764062720007","400","dave","2026-03-05T23:58:00.000Z","late","","","",""
+"1479267519037440008","400","dave","2026-03-06T00:01:00.000Z","He said ""hi"", then left.
+Second line","","","",""
+"1479267644866560009","400","dave","2026-03-06T00:01:30.000Z","same day group","","👍:2","",""

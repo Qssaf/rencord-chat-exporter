@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Export - général &lt;test&gt; &amp; &quot;chat&quot;</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <style>
+        @@font-face {
+            src: url("https://cdn.jsdelivr.net/gh/Tyrrrz/DiscordFonts@master/ggsans-normal-400.woff2");
+            font-family: gg sans;
+            font-weight: 400;
+            font-style: normal;
+        }
+        @@font-face {
+            src: url("https://cdn.jsdelivr.net/gh/Tyrrrz/DiscordFonts@master/ggsans-normal-600.woff2");
+            font-family: gg sans;
+            font-weight: 600;
+            font-style: normal;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            color: #23262a;
+            font-family: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 17px;
+            font-weight: 400;
+            scroll-behavior: smooth;
+        }
+        a {
+            color: #0068e0;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        img {
+            object-fit: contain;
+            image-rendering: high-quality;
+        }
+        .preamble {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            max-width: 100%;
+            padding: 1.25rem;
+            border-bottom: 1px solid #eceeef;
+        }
+        .preamble__entries-container {
+            grid-column: 2;
+            margin-left: 1rem;
+        }
+        .preamble__entry {
+            margin-bottom: 0.2rem;
+            color: #2f3136;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .preamble__entry--small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #5e6772;
+        }
+        .chatlog {
+            padding: 1rem 0;
+            width: 100%;
+        }
+        .chatlog__message-group {
+            margin-bottom: 1rem;
+        }
+        .chatlog__message-container {
+            background-color: transparent;
+            transition: background-color 1s ease;
+        }
+        .chatlog__message-container--highlighted {
+            background-color: rgba(114, 137, 218, 0.2);
+        }
+        .chatlog__message {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            padding: 0.15rem 0;
+        }
+        .chatlog__message:hover {
+            background-color: #fafafa;
+        }
+        .chatlog__message:hover .chatlog__short-timestamp {
+            display: block;
+        }
+        .chatlog__message-aside {
+            grid-column: 1;
+            width: 72px;
+            padding: 0.15rem 0.15rem 0 0.15rem;
+            text-align: center;
+        }
+        .chatlog__reply-symbol {
+            height: 10px;
+            margin: 6px 4px 4px 36px;
+            border-left: 2px solid #5e6772;
+            border-top: 2px solid #5e6772;
+            border-top-left-radius: 8px;
+        }
+        .chatlog__avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        .chatlog__short-timestamp {
+            display: none;
+            color: #5e6772;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .chatlog__message-primary {
+            grid-column: 2;
+            min-width: 0;
+        }
+        .chatlog__reply {
+            display: flex;
+            margin-bottom: 0.15rem;
+            align-items: center;
+            color: #5e6772;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chatlog__reply-avatar {
+            width: 16px;
+            height: 16px;
+            margin-right: 0.25rem;
+            border-radius: 50%;
+        }
+        .chatlog__reply-author {
+            margin-right: 0.3rem;
+            font-weight: 600;
+            color: #2f3136;
+        }
+        .chatlog__reply-content {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chatlog__reply-link {
+            cursor: pointer;
+        }
+        .chatlog__reply-link:hover {
+            color: #2f3136;
+        }
+        .chatlog__header {
+            margin-bottom: 0.1rem;
+        }
+        .chatlog__author {
+            font-weight: 600;
+            color: #2f3136;
+        }
+        .chatlog__author-tag {
+            position: relative;
+            top: -0.1rem;
+            margin-left: 0.3rem;
+            padding: 0.05rem 0.3rem;
+            border-radius: 3px;
+            background-color: #5865F2;
+            color: #ffffff;
+            font-size: 0.625rem;
+            font-weight: 500;
+        }
+        .chatlog__timestamp {
+            margin-left: 0.3rem;
+            color: #5e6772;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .chatlog__timestamp a {
+            color: inherit;
+        }
+        .chatlog__content {
+            padding-right: 1rem;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+            line-height: 1.375;
+        }
+        .chatlog__edited-timestamp {
+            margin-left: 0.15rem;
+            color: #5e6772;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .chatlog__attachment {
+            position: relative;
+            width: fit-content;
+            margin-top: 0.3rem;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .chatlog__attachment-media {
+            max-width: 45vw;
+            max-height: 500px;
+            vertical-align: top;
+            border-radius: 3px;
+        }
+        .chatlog__attachment-generic {
+            max-width: 520px;
+            width: 100%;
+            height: 40px;
+            padding: 10px;
+            border: 1px solid #eceeef;
+            border-radius: 3px;
+            background-color: #f2f3f5;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .chatlog__attachment-generic-size {
+            color: #5e6772;
+            font-size: 12px;
+        }
+        .chatlog__attachment-generic-name {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .chatlog__embed {
+            display: flex;
+            margin-top: 0.3rem;
+            max-width: 520px;
+        }
+        .chatlog__embed-color-pill {
+            flex-shrink: 0;
+            width: 0.25rem;
+            border-top-left-radius: 3px;
+            border-bottom-left-radius: 3px;
+        }
+        .chatlog__embed-content-container {
+            display: flex;
+            flex-direction: column;
+            padding: 0.5rem 0.6rem;
+            border: 1px solid rgba(204, 204, 204, 0.3);
+            border-top-right-radius: 3px;
+            border-bottom-right-radius: 3px;
+            background-color: rgba(249, 249, 249, 0.3);
+            width: 100%;
+        }
+        .chatlog__embed-content {
+            display: flex;
+            width: 100%;
+        }
+        .chatlog__embed-text {
+            flex: 1;
+        }
+        .chatlog__embed-title {
+            margin-bottom: 0.5rem;
+            color: #2f3136;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .chatlog__embed-description {
+            color: #23262a;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .chatlog__embed-thumbnail {
+            flex: 0;
+            max-width: 80px;
+            max-height: 80px;
+            margin-left: 1.2rem;
+            border-radius: 3px;
+        }
+        .chatlog__embed-images {
+            display: block;
+            margin-top: 0.6rem;
+        }
+        .chatlog__embed-image {
+            object-fit: cover;
+            max-width: 500px;
+            max-height: 400px;
+            border-radius: 3px;
+        }
+        .chatlog__embed-generic-image,
+        .chatlog__embed-generic-gifv {
+            max-width: 45vw;
+            max-height: 500px;
+            border-radius: 3px;
+            vertical-align: top;
+        }
+        .chatlog__sticker {
+            width: 160px;
+            height: 160px;
+            margin-top: 6px;
+        }
+        .chatlog__sticker--media {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        .chatlog__reactions {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .chatlog__reaction {
+            display: flex;
+            margin: 0.35rem 0.1rem 0.1rem 0;
+            padding: 0.125rem 0.375rem;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background-color: #f2f3f5;
+            align-items: center;
+        }
+        .chatlog__reaction-count {
+            min-width: 9px;
+            margin-left: 0.35rem;
+            color: #5e6772;
+            font-size: 0.875rem;
+        }
+        .chatlog__emoji {
+            width: 1.325rem;
+            height: 1.325rem;
+            margin: 0 0.06rem;
+            vertical-align: -0.4rem;
+        }
+        .chatlog__emoji--small {
+            width: 1rem;
+            height: 1rem;
+        }
+        .chatlog__forum-index {
+            padding: 1.25rem;
+            background-color: rgba(249, 249, 249, 0.3);
+            border-bottom: 1px solid #eceeef;
+            margin-bottom: 1rem;
+        }
+        .chatlog__forum-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .chatlog__forum-table th {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 2px solid #eceeef;
+            color: #2f3136;
+        }
+        .chatlog__forum-table td {
+            padding: 8px;
+            border-bottom: 1px solid #eceeef;
+        }
+        .chatlog__forum-post-header {
+            padding: 12px 16px;
+            background: rgba(249, 249, 249, 0.3);
+            border-left: 4px solid #5865f2;
+            border-radius: 4px;
+            margin: 1.5rem 1rem 1rem 1rem;
+        }
+        .chatlog__forum-post-title {
+            margin: 0 0 6px 0;
+            font-size: 1.25rem;
+            color: #2f3136;
+        }
+        .chatlog__forum-post-meta {
+            font-size: 0.85rem;
+            color: #5e6772;
+        }
+        .postamble {
+            padding: 1.25rem;
+            border-top: 1px solid #eceeef;
+            color: #5e6772;
+            font-size: 0.9rem;
+        }
+    </style>
+    <script>
+        function scrollToMessage(event, id) {
+            const element = document.getElementById('chatlog__message-container-' + id);
+            if (!element) return;
+            event.preventDefault();
+            element.classList.add('chatlog__message-container--highlighted');
+            window.scrollTo({
+                top: element.getBoundingClientRect().top - document.body.getBoundingClientRect().top - (window.innerHeight / 2),
+                behavior: 'smooth'
+            });
+            window.setTimeout(() => element.classList.remove('chatlog__message-container--highlighted'), 2000);
+        }
+    </script>
+</head>
+<body>
+<div class="preamble">
+    <div class="preamble__entries-container">
+        <div class="preamble__entry">#général &lt;test&gt; &amp; &quot;chat&quot;</div>
+        <div class="preamble__entry preamble__entry--small">Channel ID: 1474120402944000000</div>
+    </div>
+</div>
+<div class="chatlog">
+
+    <div class="chatlog__message-group">
+        
+        <div id="chatlog__message-container-1479011620871995392" class="chatlog__message-container" data-message-id="1479011620871995392">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                
+                <img class="chatlog__avatar" src="https://cdn.discordapp.com/avatars/100/abc123.png?size=64" alt="alice" loading="lazy" />
+            </div>
+                <div class="chatlog__message-primary">
+                    
+                    
+            <div class="chatlog__header">
+                <span class="chatlog__author" title="alice" data-user-id="100">Alice</span>
+                
+                <span class="chatlog__timestamp" title="3/5/2026, 7:04:09 AM"><a href="#chatlog__message-container-1479011620871995392">3/5/2026, 7:04:09 AM</a></span>
+            </div>
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">Hello <strong>bold</strong> <em>it</em> <em>under</em> <u>line</u> <s>gone</s> <span style="background: #202225; color: transparent; border-radius: 3px; padding: 0 4px; cursor: pointer;" onclick="this.style.color='inherit';this.style.background='rgba(255,255,255,0.1)';">secret</span> <code style="background: rgba(0, 0, 0, 0.2); padding: 2px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 85%;">inline &lt;b&gt;</code> <span style="background: rgba(88, 101, 242, 0.15); color: #c9cdfb; padding: 0 4px; border-radius: 3px; font-weight: 500;">@User</span> <span style="background: rgba(88, 101, 242, 0.15); color: #c9cdfb; padding: 0 4px; border-radius: 3px; font-weight: 500;">@User</span> <span style="background: rgba(88, 101, 242, 0.15); color: #c9cdfb; padding: 0 4px; border-radius: 3px; font-weight: 500;">#channel</span> <span style="background: rgba(88, 101, 242, 0.15); color: #c9cdfb; padding: 0 4px; border-radius: 3px; font-weight: 500;">@role</span> <img class="emoji" alt=":smile:" title=":smile:" src="https://cdn.discordapp.com/emojis/111.png?size=48" onerror="this.onerror=null;this.src='https://cdn.discordapp.com/emojis/111.webp?size=48';" style="width: 22px; height: 22px; vertical-align: -4px; object-fit: contain;" /> <img class="emoji" alt=":dance:" title=":dance:" src="https://cdn.discordapp.com/emojis/222.gif?size=48" onerror="this.onerror=null;this.src='https://cdn.discordapp.com/emojis/222.webp?size=48';" style="width: 22px; height: 22px; vertical-align: -4px; object-fit: contain;" /> <a href="https://example.com/a_b?x=1" target="_blank" rel="noreferrer" style="color: #00a8fc; text-decoration: none;">https://example.com/a_b?x=1</a> &amp; &quot;q&quot; &#039;a&#039; &lt;script&gt;alert(1)&lt;/script&gt;<br/><pre style="background: rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; margin: 6px 0; overflow-x: auto;"><code>js<br/>let x = 1 &lt; 2;<br/></code></pre></span><span class="chatlog__edited-timestamp" title="3/5/2026, 8:00:00 AM">(edited)</span></div>
+                    
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+        <div id="chatlog__message-container-1479012337582080001" class="chatlog__message-container" data-message-id="1479012337582080001">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                <div class="chatlog__short-timestamp" title="3/5/2026, 7:07:00 AM">07:07 AM</div>
+            </div>
+                <div class="chatlog__message-primary">
+                    
+                    
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">files:</span></div>
+                    
+                    <div class="chatlog__attachment">
+                        <a href="https://cdn.discordapp.com/attachments/1/cat.png" target="_blank">
+                            <img class="chatlog__attachment-media" src="https://cdn.discordapp.com/attachments/1/cat.png" alt="cat.png" loading="lazy" />
+                        </a>
+                    </div>
+                    <div class="chatlog__attachment">
+                        <video class="chatlog__attachment-media" controls>
+                            <source src="https://cdn.discordapp.com/attachments/1/clip.MP4" type="video/mp4" />
+                        </video>
+                    </div>
+                    <div class="chatlog__attachment">
+                        <audio class="chatlog__attachment-media" controls>
+                            <source src="https://cdn.discordapp.com/attachments/1/voice.ogg" type="audio/ogg" />
+                        </audio>
+                    </div>
+                <div class="chatlog__attachment-generic">
+                    <div class="chatlog__attachment-generic-name"><a href="https://cdn.discordapp.com/attachments/1/notes.txt" target="_blank">notes &quot;v2&quot; &amp; &lt;b&gt;.txt</a></div>
+                    <div class="chatlog__attachment-generic-size">0.3 KB</div>
+                </div>
+                <div class="chatlog__attachment-generic">
+                    <div class="chatlog__attachment-generic-name"><a href="https://cdn.discordapp.com/attachments/1/empty.bin" target="_blank">empty.bin</a></div>
+                    <div class="chatlog__attachment-generic-size"></div>
+                </div>
+                <div class="chatlog__attachment-generic">
+                    <div class="chatlog__attachment-generic-name"><a href="https://cdn.discordapp.com/attachments/1/half.bin" target="_blank">half.bin</a></div>
+                    <div class="chatlog__attachment-generic-size">1.5 KB</div>
+                </div>
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chatlog__message-group">
+        
+        <div id="chatlog__message-container-1479013386158080002" class="chatlog__message-container" data-message-id="1479013386158080002">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                
+                <img class="chatlog__avatar" src="https://cdn.discordapp.com/avatars/100/abc123.png?size=64" alt="alice" loading="lazy" />
+            </div>
+                <div class="chatlog__message-primary">
+                    
+                    
+            <div class="chatlog__header">
+                <span class="chatlog__author" title="alice" data-user-id="100">Alice</span>
+                
+                <span class="chatlog__timestamp" title="3/5/2026, 7:11:10 AM"><a href="#chatlog__message-container-1479013386158080002">3/5/2026, 7:11:10 AM</a></span>
+            </div>
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">new group after 7 minutes</span></div>
+                    
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chatlog__message-group">
+        
+        <div id="chatlog__message-container-1479013470044160003" class="chatlog__message-container" data-message-id="1479013470044160003">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                
+                <img class="chatlog__avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="HelperBot" loading="lazy" />
+            </div>
+                <div class="chatlog__message-primary">
+                    
+                    
+            <div class="chatlog__header">
+                <span class="chatlog__author" title="HelperBot" data-user-id="200">HelperBot</span>
+                <span class="chatlog__author-tag">BOT</span>
+                <span class="chatlog__timestamp" title="3/5/2026, 7:11:30 AM"><a href="#chatlog__message-container-1479013470044160003">3/5/2026, 7:11:30 AM</a></span>
+            </div>
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">bot says hi</span></div>
+                    
+                    
+            <div class="chatlog__sticker" title="Wave">
+                <img class="chatlog__sticker--media" src="https://media.discordapp.net/stickers/999.png?size=160" alt="Sticker" />
+            </div>
+                    
+                <div class="chatlog__embed">
+                    <div class="chatlog__embed-color-pill" style="background-color: #5865f2;"></div>
+                    <div class="chatlog__embed-content-container">
+                        <div class="chatlog__embed-content">
+                            <div class="chatlog__embed-text">
+                                <div class="chatlog__embed-title"><a href="https://example.com/article" target="_blank">Title &lt;b&gt;</a></div>
+                                <div class="chatlog__embed-description"><strong>bold</strong> desc <a href="https://example.com/d" target="_blank" rel="noreferrer" style="color: #00a8fc; text-decoration: none;">https://example.com/d</a></div>
+                                
+                            </div>
+                            <img class="chatlog__embed-thumbnail" src="https://example.com/t.png" loading="lazy" />
+                        </div>
+                    </div>
+                </div>
+                    <div class="chatlog__embed">
+                        <a href="https://images.example/i.png" target="_blank">
+                            <img class="chatlog__embed-generic-image" src="https://images.example/i.png" loading="lazy" alt="Embedded image" />
+                        </a>
+                    </div>
+                    <div class="chatlog__embed">
+                        <video class="chatlog__embed-generic-gifv" width="400" height="300" autoplay loop muted playsinline controls>
+                            <source src="https://media.tenor.com/x.mp4" />
+                        </video>
+                    </div>
+                <div class="chatlog__embed">
+                    <div class="chatlog__embed-color-pill" style="background-color: #202225;"></div>
+                    <div class="chatlog__embed-content-container">
+                        <div class="chatlog__embed-content">
+                            <div class="chatlog__embed-text">
+                                
+                                <div class="chatlog__embed-description">plain</div>
+                                <div class="chatlog__embed-images chatlog__embed-images--single"><img class="chatlog__embed-image" src="https://example.com/big.png" loading="lazy" /></div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                    <div class="chatlog__embed">
+                        <video class="chatlog__embed-generic-gifv" width="640" height="360" autoplay loop muted playsinline controls>
+                            <source src="https://example.com/v.mp4" />
+                        </video>
+                    </div>
+                <div class="chatlog__embed">
+                    <div class="chatlog__embed-color-pill" style="background-color: #0000ff;"></div>
+                    <div class="chatlog__embed-content-container">
+                        <div class="chatlog__embed-content">
+                            <div class="chatlog__embed-text">
+                                <div class="chatlog__embed-title"><a href="#" target="_blank">no link</a></div>
+                                
+                                
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                    
+            <div class="chatlog__reactions">
+                    <div class="chatlog__reaction">
+                        <img class="chatlog__emoji chatlog__emoji--small" src="https://cdn.discordapp.com/emojis/333.gif?size=32" alt="party" onerror="this.onerror=null;this.src='https://cdn.discordapp.com/emojis/333.webp?size=32';" />
+                        <span class="chatlog__reaction-count">3</span>
+                    </div>
+                    <div class="chatlog__reaction">
+                        <span>🔥</span>
+                        <span class="chatlog__reaction-count">12</span>
+                    </div>
+                    <div class="chatlog__reaction">
+                        <img class="chatlog__emoji chatlog__emoji--small" src="https://cdn.discordapp.com/emojis/444.png?size=32" alt="static" onerror="this.onerror=null;this.src='https://cdn.discordapp.com/emojis/444.webp?size=32';" />
+                        <span class="chatlog__reaction-count">1</span>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chatlog__message-group">
+        
+        <div id="chatlog__message-container-1479013595873280004" class="chatlog__message-container" data-message-id="1479013595873280004">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                <div class="chatlog__reply-symbol"></div>
+                <img class="chatlog__avatar" src="https://cdn.discordapp.com/avatars/300/def456.png?size=64" alt="carol" loading="lazy" />
+            </div>
+                <div class="chatlog__message-primary">
+                    
+            <div class="chatlog__reply">
+                <img class="chatlog__reply-avatar" src="https://cdn.discordapp.com/avatars/100/abc123.png?size=32" alt="Avatar" loading="lazy" />
+                <div class="chatlog__reply-author">Alice</div>
+                <div class="chatlog__reply-content">
+                    <span class="chatlog__reply-link" onclick="scrollToMessage(event, '1479011620871995392')"><img class="emoji" alt=":smile:" title=":smile:" src="https://cdn.discordapp.com/emojis/111.png?size=32" onerror="this.onerror=null;this.src='https://cdn.discordapp.com/emojis/111.webp?size=32';" style="width: 16px; height: 16px; vertical-align: -2px; object-fit: contain;" />xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx�</span>
+                </div>
+            </div>
+                    
+            <div class="chatlog__header">
+                <span class="chatlog__author" title="carol" data-user-id="300">Carol &quot;C&quot; &lt;3</span>
+                
+                <span class="chatlog__timestamp" title="3/5/2026, 7:12:00 AM"><a href="#chatlog__message-container-1479013595873280004">3/5/2026, 7:12:00 AM</a></span>
+            </div>
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">replying</span></div>
+                    
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+        <div id="chatlog__message-container-1479013721702400005" class="chatlog__message-container" data-message-id="1479013721702400005">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                <div class="chatlog__short-timestamp" title="3/5/2026, 7:12:30 AM">07:12 AM</div>
+            </div>
+                <div class="chatlog__message-primary">
+                    
+            <div class="chatlog__reply">
+                <div class="chatlog__reply-author" style="color: var(--text-muted, #949ba4); font-style: italic;">
+                    Replied to a message / status
+                </div>
+            </div>
+                    
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">status reply</span></div>
+                    
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+        <div id="chatlog__message-container-1479013847531520006" class="chatlog__message-container" data-message-id="1479013847531520006">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                <div class="chatlog__short-timestamp" title="3/5/2026, 7:13:00 AM">07:13 AM</div>
+            </div>
+                <div class="chatlog__message-primary">
+                    
+            <div class="chatlog__reply">
+                <img class="chatlog__reply-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar" loading="lazy" />
+                <div class="chatlog__reply-author">erin</div>
+                <div class="chatlog__reply-content">
+                    <span class="chatlog__reply-link" onclick="scrollToMessage(event, '1479011620871995392')">Click to see attachment</span>
+                </div>
+            </div>
+                    
+                    
+                    
+                <div class="chatlog__attachment-generic">
+                    <div class="chatlog__attachment-generic-name"><a href="https://cdn.discordapp.com/attachments/1/report.pdf" target="_blank">report.pdf</a></div>
+                    <div class="chatlog__attachment-generic-size">2.0 KB</div>
+                </div>
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chatlog__message-group">
+        
+        <div id="chatlog__message-container-1479266764062720007" class="chatlog__message-container" data-message-id="1479266764062720007">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                
+                <img class="chatlog__avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="dave" loading="lazy" />
+            </div>
+                <div class="chatlog__message-primary">
+                    
+                    
+            <div class="chatlog__header">
+                <span class="chatlog__author" title="dave" data-user-id="400">dave</span>
+                
+                <span class="chatlog__timestamp" title="3/5/2026, 11:58:00 PM"><a href="#chatlog__message-container-1479266764062720007">3/5/2026, 11:58:00 PM</a></span>
+            </div>
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">late</span></div>
+                    
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chatlog__message-group">
+        
+        <div id="chatlog__message-container-1479267519037440008" class="chatlog__message-container" data-message-id="1479267519037440008">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                
+                <img class="chatlog__avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="dave" loading="lazy" />
+            </div>
+                <div class="chatlog__message-primary">
+                    
+                    
+            <div class="chatlog__header">
+                <span class="chatlog__author" title="dave" data-user-id="400">dave</span>
+                
+                <span class="chatlog__timestamp" title="3/6/2026, 12:01:00 AM"><a href="#chatlog__message-container-1479267519037440008">3/6/2026, 12:01:00 AM</a></span>
+            </div>
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">He said &quot;hi&quot;, then left.<br/>Second line</span></div>
+                    
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+        <div id="chatlog__message-container-1479267644866560009" class="chatlog__message-container" data-message-id="1479267644866560009">
+            <div class="chatlog__message">
+                
+            <div class="chatlog__message-aside">
+                <div class="chatlog__short-timestamp" title="3/6/2026, 12:01:30 AM">12:01 AM</div>
+            </div>
+                <div class="chatlog__message-primary">
+                    
+                    
+                    <div class="chatlog__content chatlog__markdown"><span class="chatlog__markdown-preserve">same day group</span></div>
+                    
+                    
+                    
+                    
+            <div class="chatlog__reactions">
+                    <div class="chatlog__reaction">
+                        <span>👍</span>
+                        <span class="chatlog__reaction-count">2</span>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="postamble">
+    Exported 10 messages • 12/20/2026, 6:30:00 PM
+</div>
+</body>
+</html>
